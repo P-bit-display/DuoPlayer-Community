@@ -1,26 +1,32 @@
-# iPhone 上 Jellyfin 连不上或无法播放？DuoPlayer 排障指南
+# 连接、播放与字幕排障指南
 
-| 遇到的问题 | 先检查这里 |
-| --- | --- |
-| 家里也连不上 | 在同一台手机、同一个 Wi-Fi 下用浏览器打开 Jellyfin 地址。核对协议、端口、路径和账号，再在 App 内点「测试连接」。 |
-| 家里能播，出门连不上 | 用移动网络访问你配置的远程地址。家庭局域网地址通常只能在家中网络或已连接的 VPN 使用。 |
-| WebDAV 能连接，看不到文件 | 核对服务地址、媒体目录路径和读取权限。[查看群晖 WebDAV 的 iPhone 连接步骤](synology-webdav-iphone.md)。 |
-| 能看到海报，播放失败 | 先用一段 H.264/AAC 的 MP4 对照，再查看[格式与字幕指南](MEDIA_COMPATIBILITY.md)。 |
+| 遇到的问题 | 优先检查项 |
+| :--- | :--- |
+| **家里也连不上服务器 / NAS** | 先确认系统「设置 → DuoPlayer → 本地网络」已开启；Jellyfin / Emby 可先用同一台手机浏览器打开登录页核对协议、端口与账号，再在 App 内点「测试连接」。 |
+| **家里能播，出门连不上** | 局域网地址仅限家庭 Wi-Fi 或已连接 VPN（如 WireGuard / Tailscale）使用；可在 Jellyfin / Emby 媒体源中同时配置**局域网地址 + 远程地址**，DuoPlayer 会自动 2 秒并发竞速切换。 |
+| **SMB / WebDAV 连上了但看不到文件** | 核对共享名 / 目录路径以及该账号对目标目录的读取权限。[查看 NAS（SMB / WebDAV）连接步骤](synology-webdav-iphone.md)。 |
+| **海报显示正常，个别影片无法播放** | 先用一段 H.264/AAC MP4 确认通道正常，再核对容器、音视频编码与字幕格式。[查看双引擎格式与字幕兼容指南](MEDIA_COMPATIBILITY.md)。 |
+| **中文字幕乱码或未自动加载** | 在播放器字幕菜单将编码切换为 **GB18030** 或 **Big5**；也可点击「在线搜索字幕」（免 Key）或开启端侧 AI 双语翻译。 |
+| **部分影片未匹配到海报或片名错误** | 进入「资源库 → 待识别媒体」集中手动匹配，或在影片详情页点击「手动匹配」修正（剧集单集修正后整季自动联动）。 |
 
-## Jellyfin 能看到海报，视频却播不了
+---
 
-1. 在同一台 iPhone、同一网络下，用浏览器登录同一个 Jellyfin 账号，尝试播放同一影片。
-2. 在 DuoPlayer 试播一段 H.264 视频、AAC 音频的 MP4。如果只有某部影片失败，记下容器、音视频编码和字幕格式。尝试关闭字幕再对照一次。
-3. 如果服务端有对应的播放会话，查看 Jellyfin 控制台显示的播放方式。提交反馈时附上这个信息，便于区分连接、格式和转码问题。
+## Jellyfin / Emby 能看到海报，视频却播不了
 
-## Jellyfin 在家能连，移动网络连不上
+1. 在同一台 iPhone、同一网络下，用浏览器登录同一个账号尝试播放同一影片，先排除服务端或网络代理问题。
+2. 确认播放器当前所用引擎（`AVPlayer` 或 `libmpv`），若开启了外挂字幕或特效字幕，可尝试临时关闭字幕对比排查。
+3. 在 Jellyfin / Emby 控制台查看该会话显示的是 `Direct Play`、`Remux` 还是 `Transcode`，并在提交反馈时附上该信息。
 
-先核对 App 里用的是家庭局域网地址还是已经配置好的远程地址。如果使用 VPN，连接后再测试。用 iPhone 浏览器验证该地址能否打开 Jellyfin 登录页，然后回到 DuoPlayer 测试连接。
+## 查看应用内诊断日志
 
-[首次连接 Jellyfin](MOVIEPILOT_JELLYFIN_SOP.md) · [群晖 WebDAV 连接步骤](synology-webdav-iphone.md) · [DuoPlayer 下载](https://apps.apple.com/us/app/duoplayer-video-player/id6830926628?l=zh-Hans-CN)
+可在 App 内 **设置 → 实时网络与诊断日志** 查看脱敏后的近期运行日志（不含账号密码与完整敏感地址），便于快速定位超时、401 鉴权或解码报错。
 
-[提交播放或连接问题](https://github.com/P-bit-display/DuoPlayer-Community/issues/new?template=bug_report.md) · [提交功能建议](https://github.com/P-bit-display/DuoPlayer-Community/issues/new?template=feature_request.md)
+[连接 Jellyfin / Emby](MOVIEPILOT_JELLYFIN_SOP.md) · [连接 NAS（SMB / WebDAV）](synology-webdav-iphone.md) · [在 App Store 下载 DuoPlayer](https://apps.apple.com/us/app/duoplayer-video-player/id6830926628?l=zh-Hans-CN)
 
-**English support.** Include your device, OS and app versions, source type, and the steps that reproduce the issue. For playback problems, include the file container, codecs and subtitle format if known. Remove passwords, tokens, private server addresses and personal filenames from screenshots or logs before posting.
+[提交播放或连接问题](https://github.com/P-bit-display/DuoPlayer-Community/issues/new?template=bug_report.md) · [提交同文件对比测试](https://github.com/P-bit-display/DuoPlayer-Community/issues/new?template=playback-comparison.md) · [提交功能建议](https://github.com/P-bit-display/DuoPlayer-Community/issues/new?template=feature_request.md)
 
-For direct inquiries: support@p-bit-display.com
+---
+
+**English Support** — Include your device model, iOS and DuoPlayer versions, posture (folded / tabletop / unfolded / landscape), media source type (`Jellyfin / Emby / SMB / WebDAV / Local`), and steps to reproduce. For playback issues, include container, video/audio codecs, subtitle format, and active engine (`AVPlayer` / `libmpv`). Remove passwords, tokens, private server URLs, and personal filenames from screenshots or logs before posting.
+
+Direct inquiries: support@p-bit-display.com
